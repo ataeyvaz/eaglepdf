@@ -3,7 +3,7 @@
 Kalıcı kurallar için `CLAUDE.md`. Bu dosya: nerede kaldık, nasıl çalışıyoruz, sırada ne var. `/clear` sonrası önce bunu oku.
 
 ## 1. Neredeyiz
-Planlanan **tüm fazlar ve artıklar tamam**: Faz 1–5, ayarlar, belge özellikleri, toplu yazdırma ve **belge sekmeleri** (plan: `docs/sekmeler-plani.md`, adım 1–7 bitti). Testler: `.venv\Scripts\python -m pytest` → **536 geçti** (tam paket ~4 dk; takılma riskine karşı parça parça + `timeout` ile çalıştır, bkz. §7 araç tuzakları). Kalan işler §2'de: elle denemeler, sonra çözülecek noktalar, karar bekleyenler.
+Planlanan **tüm fazlar ve artıklar tamam**: Faz 1–5, ayarlar, belge özellikleri, toplu yazdırma ve **belge sekmeleri** (plan: `docs/sekmeler-plani.md`, adım 1–7 bitti). Testler: `.venv\Scripts\python -m pytest` → **537 geçti** (2026-11-18) (tam paket ~4 dk; takılma riskine karşı parça parça + `timeout` ile çalıştır, bkz. §7 araç tuzakları). Kalan işler §2'de: elle denemeler, sonra çözülecek noktalar, karar bekleyenler.
 
 | Faz | İçerik | Durum |
 |---|---|---|
@@ -18,6 +18,8 @@ Planlanan **tüm fazlar ve artıklar tamam**: Faz 1–5, ayarlar, belge özellik
 | Paketleme | PyInstaller **onedir** (`yapi/paketle.py` → `dist\EaglePDF\EaglePDF.exe`, taşınabilir zip + AGPL kaynak zip); paketlenmiş exe'de **kendini sınama** (`--oz-sinama`, 17 kontrol) geçmeden paket kabul edilmez; lisans dosyası otomatik; simge `yapi/eaglepdf.ico` | ✅ **Kurulum sihirbazı ✅ (2026-10-17):** Eagle Office paketi (Sözcük+Tabcel+EaglePDF) `eagle-office/kurulum/eagle-office.iss` (önce `yapi/kurulum/`, 2026-10-17'de taşındı), akıllı sürüm denetimli; kod imzalama hâlâ karar bekliyor (§2-C) |
 
 ## 2. Sıradaki işler (güncel, 2026-10-17)
+**Sayfa geçiş butonları ✅ (kullanıcı isteği, 2026-11-18):** araç çubuğunda sayfa kutusunun iki yanında ⏮ İlk / ◀ Önceki / Sonraki ▶ / Son ⏭ (Görünüm menüsünde de). `Goruntuleyici.ilk_sayfa/onceki_sayfa/sonraki_sayfa/son_sayfa` (klavye de bunları kullanır), `AnaPencere._gezinme_durumu` uçlarda butonları soluklaştırır (çift sayfada satır = ikili). Test: `tests/test_sayfa_gezinme.py` (7). Gerçek ekranda gözle denenmedi (yalnızca offscreen görüntü).
+
 **YENİ İSTEKLER (kullanıcı, 2026-10-17) — üç özellik:**
 1. ✅ **Resimden OCR** (PNG/JPEG/TIFF/BMP/WEBP/GIF): `core/resim_ocr.py` + `ui/resim_ocr_penceresi.py`; OCR → Resimden Metin Çıkar…; ana pencereye resim sürükleyince de açılır. Çıktı seçmeli: metin (düzenlenebilir) → panoya / .txt (BOM'lu UTF-8) / aranabilir PDF (kaydedince sekmede açmayı önerir). Karar: 'ikisi birden, seçmeli'.
 2. ✅ **PDF sayfalarını JPEG/PNG olarak çıkarma** zaten vardı (Dönüştür → PDF'den → Resim; PNG/JPG/BMP/TIFF, 36–600 DPI, sayfa seçimi, tek uzun resim). Kullanıcı 'yalnızca haberim yoktu' dedi → ek geliştirme yok; yardımda 'Başlarken'e ipucu eklendi.
@@ -102,6 +104,7 @@ docs/ozellikler.md       PDFgear özellik haritası (davranış tarifi)
 Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`EaglePDF.ini`, `imzalar\`, `muhurler\`).
 
 ## 5. Kararlar (tarihli)
+- 2026-11-18: Sayfa geçiş butonlarına **pencere geneli kısayol atanmadı** (Page Up/Down, Home/End görüntüleyicide zaten çalışıyor; QAction kısayolu metin kutularındaki tuşları çalardı) — kısayol ipucunda yazılı. İlk/Son butonları da araç çubuğuna kondu.
 - 2026-10-16: Ad ve klasör **EaglePDF** (`Desktop\EaglePDF`) — kullanıcı seçti; ad geçici sabitten okunur.
 - 2026-10-16: PDFgear'ın **tüm özellikleri** hedef — kullanıcı isteği; aşamalara bölünür.
 - 2026-10-16: Yaklaşım **clean-room**: davranış incelenir, kod sıfırdan yazılır; lisans/koruma aşılmaz.

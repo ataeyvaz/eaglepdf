@@ -22,6 +22,7 @@
 - **Yakınlaştır / Uzaklaştır:** Ctrl++ / Ctrl+- ya da Ctrl basılıyken fare tekerleği.
 - **Genişliğe Sığdır** (Ctrl+1), **Sayfaya Sığdır** (Ctrl+2), **%100** (Ctrl+0).
 - Sayfalar alt alta sürekli kayar. Sayfa kutusuna numara yazarak ya da Page Up / Page Down ile gezinebilirsiniz.
+- **Sayfa geçiş butonları:** araç çubuğunda sayfa kutusunun iki yanındaki **◀ Önceki Sayfa** / **Sonraki Sayfa ▶** bir sayfa geri/ileri, **⏮ İlk Sayfa** / **Son Sayfa ⏭** belgenin başına/sonuna gider (Görünüm menüsünde de var; klavyede Page Up / Page Down, Home / End). Çift Sayfa düzeninde iki sayfa birden atlanır. İlk sayfadayken geri, son sayfadayken ileri butonları soluk görünür.
 - **Küçük Resimler** (F4) ve **Yer İmleri** paneli soldadır; birine tıklayınca o sayfaya gidilir.
 - **Tam ekran:** F11.
 - **Sayfa düzeni (Görünüm menüsü):** *Sürekli Kaydırma* sayfaları alt alta gösterir; *Tek Sayfa* her seferinde yalnızca bir sayfa gösterir (tekerlek ya da Page Up/Down ile sonraki sayfaya geçilir); *Çift Sayfa* iki sayfayı yan yana koyar. Seçiminiz bir sonraki açılışta hatırlanır.
@@ -187,7 +188,7 @@ Taranmış sayfalarda filigran yazısını okumak için OCR dil verisi (Türkçe
 | Ctrl+1, Ctrl+2 | Genişliğe, sayfaya sığdır |
 | F4 | Küçük resim panelini aç/kapat |
 | F11 | Tam ekran |
-| Page Up / Page Down, Home, End | Sayfa gezinme |
+| Page Up / Page Down, Home, End | Önceki / sonraki sayfa, ilk / son sayfa (araç çubuğunda ◀ ▶ butonları da var) |
 | Ctrl+[ , Ctrl+] | Sola, sağa döndür |
 | F1 | Bu yardım |
 

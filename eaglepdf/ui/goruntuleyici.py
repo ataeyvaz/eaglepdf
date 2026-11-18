@@ -423,17 +423,33 @@ class Goruntuleyici(QScrollArea):
         self.sayfaDegisti.emit(indeks)
         self._zamanlayici.start()
 
+    @property
+    def sayfa_sayisi(self) -> int:
+        return len(self._etiketler)
+
+    def sonraki_sayfa(self):
+        """Bir sonraki sayfaya (çift sayfa düzeninde bir sonraki ikiliye) geçer."""
+        self.git(self._gecerli + self._sutun)
+
+    def onceki_sayfa(self):
+        self.git(self._gecerli - self._sutun)
+
+    def ilk_sayfa(self):
+        self.git(0)
+
+    def son_sayfa(self):
+        self.git(len(self._etiketler) - 1)
+
     def keyPressEvent(self, olay):
         anahtar = olay.key()
-        adim = self._sutun
         if anahtar in (Qt.Key_PageDown, Qt.Key_Right) or (anahtar == Qt.Key_Down and self._mod == MOD_TEK):
-            self.git(self._gecerli + adim)
+            self.sonraki_sayfa()
         elif anahtar in (Qt.Key_PageUp, Qt.Key_Left) or (anahtar == Qt.Key_Up and self._mod == MOD_TEK):
-            self.git(self._gecerli - adim)
+            self.onceki_sayfa()
         elif anahtar == Qt.Key_Home:
-            self.git(0)
+            self.ilk_sayfa()
         elif anahtar == Qt.Key_End:
-            self.git(len(self._etiketler) - 1)
+            self.son_sayfa()
         else:
             super().keyPressEvent(olay)
 

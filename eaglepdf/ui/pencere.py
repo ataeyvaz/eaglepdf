@@ -296,6 +296,19 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         gorunum.addAction(self.e_sonraki_sekme)
         gorunum.addAction(self.e_onceki_sekme)
         gorunum.addAction(self.e_tam)
+        gorunum.addSeparator()
+        # Sayfa gezinme: kısayol atanmaz (Page Up/Down, Home/End görüntüleyicide çalışır; pencere
+        # genelinde atamak metin kutularındaki tuşları çalardı) — ipucunda gösterilir.
+        g = self.goruntuleyici
+        self.e_ilk_sayfa = self._eylem("İlk Sayfa", g.ilk_sayfa, simge="ilk_sayfa")
+        self.e_onceki_sayfa = self._eylem("Önceki Sayfa", g.onceki_sayfa, simge="onceki_sayfa")
+        self.e_sonraki_sayfa = self._eylem("Sonraki Sayfa", g.sonraki_sayfa, simge="sonraki_sayfa")
+        self.e_son_sayfa = self._eylem("Son Sayfa", g.son_sayfa, simge="son_sayfa")
+        for e, tus in ((self.e_ilk_sayfa, "Home"), (self.e_onceki_sayfa, "Page Up"),
+                       (self.e_sonraki_sayfa, "Page Down"), (self.e_son_sayfa, "End")):
+            e.setToolTip(f"{e.text()} ({tus})")
+            gorunum.addAction(e)
+        self._gezinme_eylemleri = (self.e_ilk_sayfa, self.e_onceki_sayfa, self.e_sonraki_sayfa, self.e_son_sayfa)
 
         # Sayfa
         self.e_sil = self._eylem("Sayfaları Sil", self.sayfalari_sil, "Del", simge="sil")
@@ -336,12 +349,16 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         for e in (self.e_uzak, self.e_yakin, self.e_genislik, self.e_sayfaya):
             self.arac.addAction(e)
         self.arac.addSeparator()
-        self.arac.addWidget(QLabel("Sayfa "))
+        self.arac.addAction(self.e_ilk_sayfa)
+        self.arac.addAction(self.e_onceki_sayfa)
+        self.arac.addWidget(QLabel(" Sayfa "))
         self.sayfa_kutu = SayfaKutusu()
         self.sayfa_kutu.valueChanged.connect(lambda v: self.goruntuleyici.git(v - 1))
         self.arac.addWidget(self.sayfa_kutu)
         self.toplam_etiket = QLabel(" / 0")
         self.arac.addWidget(self.toplam_etiket)
+        self.arac.addAction(self.e_sonraki_sayfa)
+        self.arac.addAction(self.e_son_sayfa)
         self.arac.addSeparator()
         for e in (self.e_sol, self.e_sag, self.e_sil):
             self.arac.addAction(e)
@@ -741,6 +758,7 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
             e.setEnabled(var)
         for w in (self.sayfa_kutu, self.paneller):
             w.setEnabled(var)
+        self._gezinme_durumu()
         self._aciklama_durumu()
         if not var:
             self.belge_adi.setText(APP_NAME)
@@ -763,11 +781,23 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         self.sayfa_bilgi.setText(f"{self.goruntuleyici.gecerli_sayfa + 1} / {n}  ")
         self.olcek_bilgi.setText(f"%{round(self.goruntuleyici.olcek * 100)}")
 
+    def _gezinme_durumu(self):
+        """İlk sayfadayken geri, son sayfadayken ileri butonlarını soluklaştırır."""
+        g = self.goruntuleyici
+        n = g.sayfa_sayisi if self.belge is not None else 0
+        satir, son_satir = g.gecerli_sayfa // g.sutun, (n - 1) // g.sutun   # çift sayfada ikililer
+        geri = n > 0 and satir > 0
+        ileri = n > 0 and satir < son_satir
+        for e, acik in ((self.e_ilk_sayfa, geri), (self.e_onceki_sayfa, geri),
+                        (self.e_sonraki_sayfa, ileri), (self.e_son_sayfa, ileri)):
+            e.setEnabled(acik)
+
     def _sayfa_degisti(self, i: int):
         self.sayfa_kutu.blockSignals(True)
         self.sayfa_kutu.setValue(i + 1)
         self.sayfa_kutu.blockSignals(False)
         self.kucuk.vurgula(i)
+        self._gezinme_durumu()
         if self.belge:
             self.sayfa_bilgi.setText(f"{i + 1} / {self.belge.sayfa_sayisi}  ")
 
@@ -1065,6 +1095,7 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         mod = MOD_TEK if self.e_tek.isChecked() else MOD_SUREKLI
         sutun = 2 if self.e_cift.isChecked() else 1
         self.goruntuleyici.mod_ata(mod, sutun)
+        self._gezinme_durumu()   # çift sayfada satır sayısı değişir
         self.ayarlar.setValue("gorunum_mod", mod)
         self.ayarlar.setValue("gorunum_sutun", sutun)
 
