@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-__version__ = "0.1"
+__version__ = "0.2"
 DEVELOPERS = "Developed By Usta ve Ata"
 APP_NAME = "EaglePDF"  # geçici ad: kullanıcıya görünen ad yalnızca buradan okunur
 PAKET_ADI = "Eagle Office"  # ürün ailesinin ortak adı
