@@ -303,8 +303,9 @@ def _filigran(t: Path):
     metin = "".join(pg.get_text() for pg in pymupdf.open(str(cikti)))
     assert "GIZLI" not in metin and "Soru 1" in metin, f"temizleme beklenen sonucu vermedi: {metin!r}"
     assert raster.cv2 is not None and bilevel.cv2 is not None and vector.detect is not None
-    d = ofis.durum()   # kayıt defteri okuması (Office/LibreOffice var mı) hatasız çalışmalı
-    return "metin filigranı bulundu ve silindi" + (f"; Office: {'Word ' if d.word else ''}{'Excel ' if d.excel else ''}{'LibreOffice' if d.libreoffice else ''}".rstrip(": ") if (d.word or d.excel or d.libreoffice) else "; Office yok")
+    d = ofis.durum()   # Sözcük/Tabcel bulma (paket düzeni + kayıt defteri) hatasız çalışmalı
+    bulunan = [ad for ad, k in ((ofis.SOZCUK, d.sozcuk), (ofis.TABCEL, d.tabcel)) if k]
+    return "metin filigranı bulundu ve silindi; Word/Excel → PDF: " + (", ".join(bulunan) if bulunan else "yerleşik dönüştürücü")
 
 
 KONTROLLER = (

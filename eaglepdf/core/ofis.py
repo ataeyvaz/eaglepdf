@@ -1,17 +1,23 @@
-"""Yüksek sadakatli Word/Excel → PDF: bilgisayarda Microsoft Word/Excel ya da LibreOffice kuruluysa dönüştürmeyi onlar yapar
-(sayfa düzeni, üst/alt bilgi, sütun, metin kutusu, grafik birebir gelir). Kurulu değilse çağıran taraf yerleşik dönüştürücüye düşer.
+"""Sayfa düzeni korunarak Word/Excel → PDF: Eagle Office paketindeki **Sözcük** (Word belgesi) ve **Tabcel** (Excel kitabı) ile.
 
-Her şey bu bilgisayarda yapılır, ağa çıkılmaz. Word/Excel PowerShell COM betiğiyle, LibreOffice komut satırıyla ayrı bir süreçte
-çalıştırılır: donarsa zaman aşımı ya da iptalde süreç (ve bizim başlattığımız Office süreci) sonlandırılır; kullanıcının zaten açık
-olan Word/Excel penceresine dokunulmaz (kapatılmaz). Belgeler salt okunur açılır, kaynak dosya değişmez.
+Kullanıcı kararı (2026-11-24): Microsoft Office ve LibreOffice kullanılmaz; dönüştürme yalnızca paketin kendi uygulamalarıyla yapılır.
+Sözcük/Tabcel pencere açmadan çağrılır (`Sozcuk.exe --pdf-yap <kaynak> <hedef>`, `Tabcel.exe --pdf-yap …`); çıktı, o uygulamada
+"PDF Olarak Dışa Aktar" ile alınanla aynıdır. Kurulu değilse çağıran taraf yerleşik dönüştürücüye düşer.
+
+Her şey bu bilgisayarda yapılır, ağa çıkılmaz. Uygulama ayrı bir süreçte çalışır: donarsa zaman aşımında ya da iptalde süreç
+sonlandırılır. Kaynak dosya değişmez (yalnızca okunur).
+
+Uygulamanın bulunması (sırayla):
+1. Ortam değişkeni `EAGLE_SOZCUK` / `EAGLE_TABCEL` (exe yolu ya da komut; geliştirme ve testler için, ör. `python C:\\...\\main.py`),
+2. paket düzeni: `<Eagle Office>\\EaglePDF\\EaglePDF.exe` yanında `<Eagle Office>\\Sözcük\\Sozcuk.exe`, `<Eagle Office>\\Tabcel\\Tabcel.exe`,
+3. kurulumun yazdığı "Birlikte aç" kaydı: `Software\\Classes\\Applications\\Sozcuk.exe\\shell\\open\\command` (HKCU, sonra HKLM).
 """
 from __future__ import annotations
 
 import os
-import shutil
+import shlex
 import subprocess
 import sys
-import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,98 +25,77 @@ from pathlib import Path
 from .hatalar import BelgeHatasi
 
 ZAMAN_ASIMI = 180.0   # saniye (büyük belge/yavaş makine için cömert)
-_SURUCU_KOMUTU = ("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File")
 _GIZLI = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
-# $bizim: Office'i BİZ başlattıysak (yeni süreç belirdiyse) kapatılır; kullanıcının açık penceresine bağlandıysak yalnızca belgemiz kapatılır
-_WORD_BETIGI = """param([string]$Kaynak, [string]$Hedef)
-$ErrorActionPreference = 'Stop'
-$once = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-$w = $null; $d = $null; $bizim = $false
-try {
-  $w = New-Object -ComObject Word.Application
-  $bizim = @(Get-Process WINWORD -ErrorAction SilentlyContinue | Where-Object { $once -notcontains $_.Id }).Count -gt 0
-  $w.DisplayAlerts = 0
-  $d = $w.Documents.Open($Kaynak, $false, $true, $false)
-  $d.ExportAsFixedFormat($Hedef, 17)
-} finally {
-  if ($d) { try { $d.Close($false) } catch {} }
-  if ($w -and $bizim) { try { $w.Quit() } catch {} }
+SOZCUK, TABCEL = "Sözcük", "Tabcel"
+# (ortam değişkeni, paket alt klasörü, exe adı)
+_UYGULAMALAR = {
+    SOZCUK: ("EAGLE_SOZCUK", "Sözcük", "Sozcuk.exe"),
+    TABCEL: ("EAGLE_TABCEL", "Tabcel", "Tabcel.exe"),
 }
-"""
-
-_EXCEL_BETIGI = """param([string]$Kaynak, [string]$Hedef)
-$ErrorActionPreference = 'Stop'
-$once = @(Get-Process EXCEL -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-$e = $null; $k = $null; $bizim = $false
-try {
-  $e = New-Object -ComObject Excel.Application
-  $bizim = @(Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object { $once -notcontains $_.Id }).Count -gt 0
-  $e.DisplayAlerts = $false
-  $k = $e.Workbooks.Open($Kaynak, 0, $true)
-  $k.ExportAsFixedFormat(0, $Hedef)
-} finally {
-  if ($k) { try { $k.Close($false) } catch {} }
-  if ($e -and $bizim) { try { $e.Quit() } catch {} }
+# Sözcük/Tabcel `--pdf-yap` çıkış kodları
+_CIKIS_KODLARI = {
+    2: "kullanım hatası",
+    3: "belge açılamadı (bozuk ya da desteklenmeyen dosya olabilir)",
+    4: "belge parolayla korunuyor",
+    5: "yazdırılacak içerik yok (sayfalar boş)",
+    6: "PDF yazılamadı (hedef klasöre yazma izni yok ya da disk dolu olabilir)",
 }
-"""
 
 
 class OfisYok(BelgeHatasi):
-    """Bu tür için kullanılabilir Office/LibreOffice yok."""
+    """Bu tür için kullanılabilir Sözcük/Tabcel yok."""
 
 
 @dataclass
 class OfisDurumu:
-    word: bool
-    excel: bool
-    libreoffice: str | None   # soffice.exe yolu
+    sozcuk: list[str] | None   # çalıştırma komutu (exe ya da [python, main.py])
+    tabcel: list[str] | None
 
     def motorlar(self, tur: str) -> list[str]:
-        """Bu tür ('word' | 'excel') için denenecek motorlar, öncelik sırasıyla."""
-        sonuc = []
-        if tur == "word" and self.word:
-            sonuc.append("Microsoft Word")
-        if tur == "excel" and self.excel:
-            sonuc.append("Microsoft Excel")
-        if self.libreoffice:
-            sonuc.append("LibreOffice")
-        return sonuc
+        """Bu tür ('word' | 'excel') için kullanılacak uygulama (en çok bir)."""
+        if tur == "word" and self.sozcuk:
+            return [SOZCUK]
+        if tur == "excel" and self.tabcel:
+            return [TABCEL]
+        return []
+
+    def komut(self, motor: str) -> list[str] | None:
+        return self.sozcuk if motor == SOZCUK else self.tabcel if motor == TABCEL else None
 
 
-def _com_kayitli_mi(prog_id: str) -> bool:
-    """COM sınıfı kayıtlı mı (Office kurulu mu); yalnızca kayıt defterine bakar, uygulamayı başlatmaz."""
+def _kayit_defterinden(exe: str) -> str | None:
     if sys.platform != "win32":
-        return False
+        return None
     import winreg
-    for kok in (winreg.HKEY_CLASSES_ROOT,):
+    for kok in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
         try:
-            with winreg.OpenKey(kok, rf"{prog_id}\CLSID"):
-                return True
+            with winreg.OpenKey(kok, rf"Software\Classes\Applications\{exe}\shell\open\command") as k:
+                deger = str(winreg.QueryValueEx(k, "")[0]).strip()
         except OSError:
             continue
-    return False
+        yol = deger.split('"')[1] if deger.startswith('"') else deger.split(" ")[0]
+        if yol and os.path.isfile(yol):
+            return yol
+    return None
 
 
-def libreoffice_yolu() -> str | None:
-    adaylar = [shutil.which("soffice")]
-    for kok in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
-        if kok:
-            adaylar.append(os.path.join(kok, "LibreOffice", "program", "soffice.exe"))
-    return next((a for a in adaylar if a and os.path.exists(a)), None)
+def uygulama_komutu(motor: str) -> list[str] | None:
+    """Sözcük/Tabcel'i çalıştıracak komut ya da None (kurulu değil)."""
+    degisken, klasor, exe = _UYGULAMALAR[motor]
+    ortam = os.environ.get(degisken, "").strip()
+    if ortam:
+        return [ortam] if os.path.isfile(ortam) else [p.strip('"') for p in shlex.split(ortam, posix=False)]
+    if getattr(sys, "frozen", False):   # paket düzeni: kardeş klasör
+        aday = Path(sys.executable).resolve().parent.parent / klasor / exe
+        if aday.is_file():
+            return [str(aday)]
+    yol = _kayit_defterinden(exe)
+    return [yol] if yol else None
 
 
 def durum() -> OfisDurumu:
-    return OfisDurumu(_com_kayitli_mi("Word.Application"), _com_kayitli_mi("Excel.Application"), libreoffice_yolu())
-
-
-def _surec_numaralari(ad: str) -> set[str]:
-    try:
-        cikti = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {ad}", "/FO", "CSV", "/NH"], capture_output=True, text=True,
-                               timeout=15, creationflags=_GIZLI).stdout
-    except Exception:  # noqa: BLE001
-        return set()
-    return {satir.split('","')[1] for satir in cikti.splitlines() if satir.count('","') >= 1 and ad.lower() in satir.lower()}
+    return OfisDurumu(uygulama_komutu(SOZCUK), uygulama_komutu(TABCEL))
 
 
 def _agaci_sonlandir(surec: subprocess.Popen):
@@ -120,12 +105,13 @@ def _agaci_sonlandir(surec: subprocess.Popen):
         surec.kill()
 
 
-def _calistir(komut: list[str], hedef: Path, zaman_asimi: float, iptal, yeni_surec_adi: str | None = None):
-    """Komutu çalıştırır; `hedef` PDF'i oluşmazsa hata verir. Zaman aşımı/iptalde süreç sonlandırılır; bu çağrıyla BAŞLAYAN
-    Office süreçleri de kapatılır (kullanıcının önceden açık olanına dokunulmaz)."""
-    onceki = _surec_numaralari(yeni_surec_adi) if yeni_surec_adi else set()
-    surec = subprocess.Popen(komut, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=_GIZLI,
-                             encoding="utf-8", errors="replace")
+def _calistir(komut: list[str], hedef: Path, zaman_asimi: float, iptal):
+    """Komutu çalıştırır; `hedef` PDF oluşmazsa hata verir. Zaman aşımı/iptalde süreç (ve alt süreçleri) sonlandırılır."""
+    # QT_QPA_PLATFORM=offscreen (testler/öz sınama) çocuğa geçmesin: o kipte Qt PDF'e yazı basmıyor (2026-11-24 ölçüldü).
+    # Pencere zaten gösterilmez; yerel Windows eklentisi gerekli.
+    ortam = {k: v for k, v in os.environ.items() if k.upper() != "QT_QPA_PLATFORM"}
+    surec = subprocess.Popen(komut, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
+                             creationflags=_GIZLI, encoding="utf-8", errors="replace", env=ortam)
     baslangic = time.monotonic()
     iptal_edildi = zaman_doldu = False
     try:
@@ -139,9 +125,6 @@ def _calistir(komut: list[str], hedef: Path, zaman_asimi: float, iptal, yeni_sur
             time.sleep(0.2)
         if iptal_edildi or zaman_doldu:
             _agaci_sonlandir(surec)
-            if yeni_surec_adi:   # bizim başlattığımız (yetim kalmış) Office süreci
-                for pid in _surec_numaralari(yeni_surec_adi) - onceki:
-                    subprocess.run(["taskkill", "/PID", pid, "/F"], capture_output=True, timeout=15, creationflags=_GIZLI)
             from .donustur import Iptal
             if iptal_edildi:
                 raise Iptal("İşlem iptal edildi.")
@@ -151,57 +134,29 @@ def _calistir(komut: list[str], hedef: Path, zaman_asimi: float, iptal, yeni_sur
         if surec.poll() is None:
             _agaci_sonlandir(surec)
     if surec.returncode != 0 or not hedef.exists() or hedef.stat().st_size == 0:
-        ayrinti = " ".join((hata or cikti or "").split())[:300]
+        ayrinti = _CIKIS_KODLARI.get(surec.returncode) or " ".join((hata or cikti or "").split())[:300]
         raise BelgeHatasi(f"Çıkış kodu {surec.returncode}" + (f": {ayrinti}" if ayrinti else ""))
 
 
-def _com_ile(tur: str, kaynak: Path, hedef: Path, zaman_asimi: float, iptal):
-    betik = _WORD_BETIGI if tur == "word" else _EXCEL_BETIGI
-    with tempfile.TemporaryDirectory(prefix="eaglepdf_ofis_") as gecici:
-        dosya = Path(gecici) / "donustur.ps1"
-        dosya.write_text(betik, encoding="utf-8-sig")
-        _calistir([*_SURUCU_KOMUTU, str(dosya), "-Kaynak", str(kaynak), "-Hedef", str(hedef)], hedef, zaman_asimi, iptal,
-                  "WINWORD.EXE" if tur == "word" else "EXCEL.EXE")
-
-
-def _libreoffice_ile(soffice: str, kaynak: Path, hedef: Path, zaman_asimi: float, iptal):
-    with tempfile.TemporaryDirectory(prefix="eaglepdf_lo_") as gecici:
-        # kullanıcının açık LibreOffice'ine takılmamak ve kilit çakışmasını önlemek için ayrı profil klasörü
-        profil = Path(gecici) / "profil"
-        cikis = Path(gecici) / "cikis"
-        cikis.mkdir()
-        ara_kaynak = Path(gecici) / ("kaynak" + kaynak.suffix.lower())   # Türkçe/boşluklu ad sorunlarına karşı
-        shutil.copyfile(kaynak, ara_kaynak)
-        beklenen = cikis / (ara_kaynak.stem + ".pdf")
-        _calistir([soffice, f"-env:UserInstallation={profil.as_uri()}", "--headless", "--norestore", "--convert-to", "pdf",
-                   "--outdir", str(cikis), str(ara_kaynak)], beklenen, zaman_asimi, iptal)
-        shutil.copyfile(beklenen, hedef)
-
-
 def pdf_yap(tur: str, kaynak, hedef, iptal=None, zaman_asimi: float = ZAMAN_ASIMI) -> str:
-    """`kaynak` Word/Excel dosyasını `hedef` PDF'e çevirir; kullanılan motorun adını döndürür ('Microsoft Word', 'Microsoft Excel',
-    'LibreOffice'). Motorlar sırayla denenir; hiçbiri yoksa `OfisYok`, hepsi başarısızsa `BelgeHatasi` (nedenleriyle) verir.
-    `tur`: 'word' | 'excel'. `iptal`: True dönerse işlem iptal edilir (`donustur.Iptal`)."""
-    kaynak, hedef = Path(kaynak), Path(hedef)
+    """`kaynak` Word/Excel dosyasını `hedef` PDF'e çevirir; kullanılan uygulamanın adını döndürür ('Sözcük' | 'Tabcel').
+    Uygulama yoksa `OfisYok`, başarısızsa `BelgeHatasi` verir. `tur`: 'word' | 'excel'. `iptal`: True dönerse işlem iptal edilir
+    (`donustur.Iptal`)."""
+    kaynak, hedef = Path(kaynak).resolve(), Path(hedef).resolve()
     d = durum()
     motorlar = d.motorlar(tur)
     if not motorlar:
-        raise OfisYok("Bu bilgisayarda Microsoft Office ya da LibreOffice bulunamadı.")
-    nedenler = []
-    for motor in motorlar:
-        try:
-            if hedef.exists():
-                hedef.unlink()
-            if motor == "LibreOffice":
-                _libreoffice_ile(d.libreoffice, kaynak, hedef, zaman_asimi, iptal)
-            else:
-                _com_ile(tur, kaynak, hedef, zaman_asimi, iptal)
-            return motor
-        except BelgeHatasi as h:
-            from .donustur import Iptal
-            if isinstance(h, Iptal):
-                raise
-            nedenler.append(f"{motor}: {h}")
-        except OSError as h:
-            nedenler.append(f"{motor}: {h}")
-    raise BelgeHatasi(" | ".join(nedenler))
+        raise OfisYok(f"Bu bilgisayarda {SOZCUK if tur == 'word' else TABCEL} bulunamadı.")
+    motor = motorlar[0]
+    if hedef.exists():
+        hedef.unlink()
+    try:
+        _calistir([*d.komut(motor), "--pdf-yap", str(kaynak), str(hedef)], hedef, zaman_asimi, iptal)
+    except BelgeHatasi as h:
+        from .donustur import Iptal
+        if isinstance(h, Iptal):
+            raise
+        raise BelgeHatasi(f"{motor}: {h}") from None
+    except OSError as h:
+        raise BelgeHatasi(f"{motor}: {h}") from None
+    return motor

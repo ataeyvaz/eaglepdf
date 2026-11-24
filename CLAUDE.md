@@ -10,6 +10,7 @@ PDFgear benzeri, sade, Türkçe, yerel çalışan bir PDF masaüstü uygulaması
 - Kod **sıfırdan** yazılır. PDFgear'dan kod, görsel, ses, metin, simge, OCR verisi kopyalanmaz.
 
 ## Kesin kurallar (değiştirme, önce kullanıcıya sor)
+- **Microsoft Office'e ve LibreOffice'e bağımlılık YOK** (kullanıcı kararı 2026-11-24: "kesinlikle istemiyorum", "libreoffice de kalksın, hepsi bizim uygulamalarla olsun"): Word/Excel COM ya da `soffice` çağrılmaz. Word/Excel → PDF yalnızca Eagle Office'teki **Sözcük/Tabcel** (`--pdf-yap`, `core/ofis.py`) ya da yerleşik dönüştürücüyle (0.2.1'de yapıldı; `tests/test_ofis.py` yasak adları denetler).
 1. **Lisans/koruma aşılmaz:** PDFgear'ın veya başka bir yazılımın lisans/ürün anahtarı/ücret kontrolünü crack etme, patch'leme, atlatma yok. Dekompile edilmiş kod projeye girmez.
 2. **Ad geçicidir.** Kullanıcıya görünen ad yalnızca `eaglepdf/__init__.py` içindeki `APP_NAME` sabitinden okunur (pencere başlığı, menüler, yardım, `%APPDATA%` dahil). Arayüz metnine "EaglePDF" elle yazılmaz. Ürün ailesi adı `PAKET_ADI` sabitinden gelir.
 3. **Lisans: EaglePDF açık kaynaktır, AGPL-3.0** (`LICENSE`). Ticari amaç yok, satılmaz; GitHub'a konabilir. Ana PDF motoru **PyMuPDF (AGPL)**; yeni bağımlılık AGPL-3.0 ile uyumlu olmalı (MIT/BSD/Apache/LGPL serbest). Her bağımlılığın lisansı `README` / Hakkında listesine yazılır. PySide6 LGPL → yalnızca PyInstaller onedir. Kodu kapalı tutup dağıtmak/satmak istenirse önce kullanıcıya sor (Artifex ticari lisansı gerekir).

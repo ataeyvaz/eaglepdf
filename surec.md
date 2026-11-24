@@ -181,3 +181,13 @@ Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`Eagle
 - **Filigran OCR tuzakları (2026-10-17):** (1) **Tesseract harf yüksekliğine duyarlı** (~30–70 px iyi; 120+ px harfte boş döner): `_tesseract` açık ölçek alır, `_en_iyi_okuma` birkaç ölçek dener (tek satırda satır yüksekliği ≈ 2×55 px hedeflenir). (2) Gürültülü/yumuşak maske kenarları için medyan+eşik (`_ikili`) varyantı da okunur. (3) Test görüntüsünde Helvetica Türkçe harf çizmez → Noto Sans (yine). (4) PyMuPDF `get_pixmap(colorspace=csGRAY)` yoksa RGB (3 kanal) döner: numpy reshape hatası.
 - Test notu: `tests/test_donustur.py` Arial'a (`C:\Windows\Fonts\arial.ttf`) bağlı; yoksa atlanır.
 - RAM 7,9 GB ve dolu: büyük dönüşümlerde başka programları kapat. Git kimliği bu repoda yerel `Ata <ataeyvaz@gmail.com>`.
+
+## [2026-11-21] — Not: Eagle köprüsü (uygulamalar arası çağırma) önerisi
+- Kullanıcı isteği: Eagle Office uygulamaları arasında içerik aktarma/taşıma/düzenleme için çağırma ("EagleViewer'da Düzenle", "Sözcük'e Gönder", "PDF'i EaglePDF'te aç", ortak Ctrl+Shift+P komut çubuğu). **Henüz başlanmadı** ("daha sonra başlarız"). Tam öneri, mimari ve sıra (K1–K5): `eagle-office/surec.md` §8. Bu uygulamadaki kısım o plana göre yapılacak.
+
+## [2026-11-24] — 0.2.1: Word/Excel → PDF artık Sözcük/Tabcel ile (Office ve LibreOffice kaldırıldı)
+- Kullanıcı kararı: "Microsoft Office kesinlikle istenmiyor", "libreoffice de kalksın, hepsi bizim uygulamalarla olsun".
+- `core/ofis.py` baştan yazıldı: PowerShell/COM ve LibreOffice yolu silindi. Word → **Sözcük**, Excel → **Tabcel**, pencere açmadan `<exe> --pdf-yap <kaynak> <hedef>` (Sözcük 1.5.1 / Tabcel 0.2.2'de eklendi). Bulma: `EAGLE_SOZCUK`/`EAGLE_TABCEL` ortam değişkeni → paket düzeni (`..\Sözcük\Sozcuk.exe`, `..\Tabcel\Tabcel.exe`) → kayıt defteri "Birlikte aç" komutu. Yoksa/başarısızsa yerleşik dönüştürücü (eskisi gibi). Zaman aşımı/iptal korunur.
+- Tuzak: çocuk sürece `QT_QPA_PLATFORM=offscreen` geçerse Qt PDF'e **yazı basmıyor** (boş sayfa) → `_calistir` bu değişkeni çocuğun ortamından siler.
+- Not: Sözcük PDF'inde "ü" metin katmanında u+U+0308 (ayrık) çıkıyor; görünüm doğru, arama/kopyalamada etkisi olabilir → Sözcük tarafında sonra bakılacak.
+- Testler: `tests/test_ofis.py` (13; gerçek Sözcük/Tabcel kaynak klasörleriyle 2 uçtan uca), tam paket **540 geçti**.

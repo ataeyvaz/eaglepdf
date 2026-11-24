@@ -395,13 +395,16 @@ def test_tarayicidan_pdf_arayuzu(pencere, tmp_path, app, monkeypatch):
 
 def test_word_excel_pdf_ofis_secenegi(app, tmp_path, monkeypatch):
     from eaglepdf.core import ofis
-    monkeypatch.setattr(ofis, "durum", lambda: ofis.OfisDurumu(False, False, None))
+    from PySide6.QtWidgets import QLabel
+    monkeypatch.setattr(ofis, "durum", lambda: ofis.OfisDurumu(None, None))
     d = dialog("word-pdf", [], tmp_path / "o")
-    assert not d.ofis_kutu.isEnabled() and not d.ofis_kutu.isChecked()          # Office yok: seçenek kapalı
+    assert not d.ofis_kutu.isEnabled() and not d.ofis_kutu.isChecked()          # Sözcük yok: seçenek kapalı
     assert d._secenek_degerleri() == {"ofis": False}
-    monkeypatch.setattr(ofis, "durum", lambda: ofis.OfisDurumu(True, True, None))
+    assert any("Sözcük bulunamadı" in e_.text() for e_ in d.secenekler_kutusu.findChildren(QLabel))
+    monkeypatch.setattr(ofis, "durum", lambda: ofis.OfisDurumu(["s.exe"], ["t.exe"]))
     w = dialog("word-pdf", [], tmp_path / "o")
     assert w.ofis_kutu.isEnabled() and w.ofis_kutu.isChecked() and w._secenek_degerleri() == {"ofis": True}
+    assert "Sözcük ile dönüştür" in w.ofis_kutu.text()
     e = dialog("excel-pdf", [], tmp_path / "o")
-    from PySide6.QtWidgets import QLabel
-    assert e.ofis_kutu.isEnabled() and any("Bulundu: Microsoft Excel" in e_.text() for e_ in e.secenekler_kutusu.findChildren(QLabel))
+    assert e.ofis_kutu.isEnabled() and any("Bulundu: Tabcel" in e_.text() for e_ in e.secenekler_kutusu.findChildren(QLabel))
+    assert not any("Office" in e_.text() and "Eagle" not in e_.text() for e_ in e.secenekler_kutusu.findChildren(QLabel))

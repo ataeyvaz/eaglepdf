@@ -91,7 +91,7 @@ class IsParcacigi(QThread):
 class DonusumPenceresi(QDialog):
     def __init__(self, tur: str, dosyalar: list | None = None, klasor: str = "", parent=None, ofis: bool = True):
         super().__init__(parent)
-        self._ofis_baslangic = ofis   # Word/Excel → PDF: Office/LibreOffice varsa onu kullan
+        self._ofis_baslangic = ofis   # Word/Excel → PDF: Sözcük/Tabcel kuruluysa onu kullan
         self.tur = TURLER[tur]
         self.setWindowTitle(self.tur.baslik)
         self.resize(640, 640)
@@ -297,15 +297,17 @@ class DonusumPenceresi(QDialog):
             f.addRow("Sıkıştırma:", self.seviye_kutu)
             f.addRow("", QLabel("Özgün dosyanız değişmez; sonuç “…_sikistirilmis.pdf” olarak yeni dosyaya yazılır."))
         elif t in ("word-pdf", "excel-pdf"):
+            from .. import PAKET_ADI
             from ..core import ofis
             motorlar = ofis.durum().motorlar("word" if t == "word-pdf" else "excel")
-            self.ofis_kutu = QCheckBox("Bilgisayardaki Office/LibreOffice ile dönüştür (sayfa düzeni birebir)")
+            uygulama = "Sözcük" if t == "word-pdf" else "Tabcel"
+            self.ofis_kutu = QCheckBox(f"{uygulama} ile dönüştür (sayfa düzeni korunur)")
             self.ofis_kutu.setChecked(self._ofis_baslangic and bool(motorlar))
             self.ofis_kutu.setEnabled(bool(motorlar))
             f.addRow("", self.ofis_kutu)
-            f.addRow("", QLabel(("Bulundu: " + ", ".join(motorlar) + ". Dosya yalnızca bu bilgisayarda, salt okunur açılıp çevrilir; "
-                                 "ağa gönderilmez.") if motorlar else
-                                "Microsoft Office ya da LibreOffice bulunamadı; yerleşik dönüştürücü kullanılacak."))
+            f.addRow("", QLabel(("Bulundu: " + ", ".join(motorlar) + f" ({PAKET_ADI}). Dosya yalnızca bu bilgisayarda, pencere "
+                                 "açılmadan\nokunup çevrilir; kaynak değişmez, ağa gönderilmez.") if motorlar else
+                                f"{uygulama} bulunamadı ({PAKET_ADI} kurulumundan eklenebilir); yerleşik dönüştürücü kullanılacak."))
             if t == "word-pdf":
                 f.addRow("", QLabel("Yerleşik dönüştürücü: başlık, paragraf, liste, tablo, resim ve temel biçim korunur;\n"
                                     "sayfa düzeni (üst/alt bilgi, sütun, metin kutusu) birebir gelmeyebilir."))

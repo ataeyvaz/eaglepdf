@@ -506,8 +506,9 @@ def word_den_pdf(yol, klasor, ilerleme=None) -> Path:
 
 
 def ofisle_pdf(tur: str, yol, klasor, ilerleme=None, ofis: bool = True) -> tuple[Path, str]:
-    """Word (`tur='word'`) ya da Excel (`'excel'`) dosyasını PDF'e çevirir. `ofis=True` ise önce bilgisayardaki Microsoft Word/Excel
-    ya da LibreOffice denenir (sayfa düzeni birebir); yoksa/başarısızsa yerleşik dönüştürücüye (mammoth/openpyxl) düşülür.
+    """Word (`tur='word'`) ya da Excel (`'excel'`) dosyasını PDF'e çevirir. `ofis=True` ise önce Eagle Office'teki Sözcük/Tabcel
+    denenir (sayfa düzeni korunur; Microsoft Office/LibreOffice KULLANILMAZ); yoksa/başarısızsa yerleşik dönüştürücüye (mammoth/openpyxl)
+    düşülür.
     (çıktı yolu, kullanıcıya gösterilecek kısa açıklama) döner. Kaynak dosya değişmez."""
     from . import ofis as ofis_modulu
     yol = Path(yol)
@@ -525,12 +526,13 @@ def ofisle_pdf(tur: str, yol, klasor, ilerleme=None, ofis: bool = True) -> tuple
                 raise
             except BelgeHatasi as h:
                 hedef.unlink(missing_ok=True)
-                neden = f"Office ile dönüştürülemedi ({h}); yerleşik dönüştürücü kullanıldı, sayfa düzeni birebir olmayabilir"
+                neden = f"Dönüştürülemedi ({h}); yerleşik dönüştürücü kullanıldı, sayfa düzeni birebir olmayabilir"
             else:
                 _ilerle(ilerleme, 1, 1)
                 return hedef, f"{motor} ile dönüştürüldü (sayfa düzeni korunur)"
         else:
-            neden = "Microsoft Office/LibreOffice bulunamadı; yerleşik dönüştürücü kullanıldı, sayfa düzeni birebir olmayabilir"
+            neden = (f"{'Sözcük' if tur == 'word' else 'Tabcel'} bulunamadı; yerleşik dönüştürücü kullanıldı, "
+                     "sayfa düzeni birebir olmayabilir")
     return yedek(yol, klasor, ilerleme), neden
 
 
