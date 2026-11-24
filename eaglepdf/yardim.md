@@ -166,6 +166,14 @@ Taranmış sayfalarda filigran yazısını okumak için OCR dil verisi (Türkçe
 - **Koruma → İmzaları Doğrula…:** her imzanın bütünlüğünü, imzalayanı ve sertifikaya güvenilip güvenilmediğini gösterir. “Kimlik doğrulanmadı” kendinden imzalı sertifikalarda normaldir.
 - **Önemli:** imzalı belgeyi düzenleyip kaydederseniz mevcut imzalar geçersiz olur; kaydetmeden önce uyarılırsınız. Değişiklik yapılmış imzalı belgeye yeni imza eklenemez (önce geri alın). Zaman damgası (RFC 3161) ve uzun süreli doğrulama şimdilik yok.
 
+<!-- konu: eagle-office | Eagle Office Uygulamalarıyla Birlikte Çalışma -->
+## Eagle Office uygulamalarıyla birlikte çalışma
+{APP_NAME}, Eagle Office paketindeki diğer uygulamalarla birlikte çalışır (her şey bu bilgisayarda olur, ağa bir şey gönderilmez):
+- **Sayfa → Sayfayı Resim Olarak Gönder → Tabcel'e / Sözcük'e Gönder:** gösterilen sayfa resim olarak açık Tabcel kitabının etkin hücresine ya da Sözcük belgesinin imleç konumuna eklenir (taranmış tapu, belge görüntüsü için ekran alıntısı gerekmez). Program kapalıysa açılır; eklemeyi orada Geri Al ile kaldırabilirsiniz.
+- **Word/Excel → PDF** dönüştürmesinde Sözcük/Tabcel kullanılır (bkz. Dönüştürme).
+- Sözcük ve Tabcel'deki **PDF Olarak EaglePDF'te Aç** komutu belgeyi PDF yapıp burada açar; kalıcı kopya için **Farklı Kaydet**'i kullanın.
+- **Komut Çubuğu** (Ctrl+Shift+P): bir iki harf yazıp herhangi bir komutu çalıştırın (↑/↓ seçer, Enter çalıştırır).
+
 <!-- konu: kisayollar | Klavye Kısayolları -->
 | Kısayol | İş |
 |---|---|
@@ -174,6 +182,7 @@ Taranmış sayfalarda filigran yazısını okumak için OCR dil verisi (Türkçe
 | Ctrl+S | Kaydet (açık dosyanın üzerine yazar, onay ister) |
 | Ctrl+W | Kapat (etkin sekme) |
 | Ctrl+Shift+W | Tümünü Kapat (tüm sekmeler) |
+| Ctrl+Shift+P | Komut Çubuğu (tüm komutlar ve Eagle Office'e gönderme) |
 | Ctrl+Tab, Ctrl+PgDown | Sonraki sekme |
 | Ctrl+Shift+Tab, Ctrl+PgUp | Önceki sekme |
 | Alt+F4 | Çıkış |

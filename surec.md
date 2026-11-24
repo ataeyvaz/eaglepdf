@@ -191,3 +191,8 @@ Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`Eagle
 - Tuzak: çocuk sürece `QT_QPA_PLATFORM=offscreen` geçerse Qt PDF'e **yazı basmıyor** (boş sayfa) → `_calistir` bu değişkeni çocuğun ortamından siler.
 - Not: Sözcük PDF'inde "ü" metin katmanında u+U+0308 (ayrık) çıkıyor; görünüm doğru, arama/kopyalamada etkisi olabilir → Sözcük tarafında sonra bakılacak.
 - Testler: `tests/test_ofis.py` (13; gerçek Sözcük/Tabcel kaynak klasörleriyle 2 uçtan uca), tam paket **540 geçti**.
+
+## [2026-11-24] — 0.3: Eagle köprüsü
+- Ortak modül `eagle_kopru.py` (tek kaynak `eagle-office/kopru/eagle_kopru.py`; **kopyada değişiklik yapma**, `python eagle-office\kopru\esitle.py` ile eşitle, `--denetle` farkı yakalar).
+- `ui/kopru_baglanti.py`: **Sayfa → Sayfayı Resim Olarak Gönder → Tabcel'e / Sözcük'e** (gösterilen sayfa 150 dpi PNG) + Ctrl+Shift+P komut çubuğu. "PDF'i EaglePDF'te aç" (Sözcük/Tabcel'den) komut satırı + var olan tek pencere düzeniyle gelir; EaglePDF'te köprü sunucusu yok.
+- Testler: `tests/test_kopru.py` (3). Yardım: *Eagle Office Uygulamalarıyla Birlikte Çalışma*, kısayol tablosu.

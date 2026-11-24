@@ -328,6 +328,9 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         sayfa.addSeparator()
         sayfa.addAction(self.e_birlestir)
         sayfa.addAction(self.e_bol)
+        sayfa.addSeparator()
+        from . import kopru_baglanti   # Eagle köprüsü: sayfayı Tabcel'e / Sözcük'e gönder, Ctrl+Shift+P
+        self.m_kopru = kopru_baglanti.kur(self, sayfa)
 
         # Yardım
         self.e_yardim = self._eylem("Nasıl Kullanılır", lambda: self.yardim(), "F1")
