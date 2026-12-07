@@ -19,7 +19,7 @@ Planlanan **tüm fazlar ve artıklar tamam**: Faz 1–5, ayarlar, belge özellik
 
 ## 2. Sıradaki işler (güncel, 2026-10-17)
 **Sayfa geçiş butonları ✅ (kullanıcı isteği, 2026-11-18):** araç çubuğunda sayfa kutusunun iki yanında ⏮ İlk / ◀ Önceki / Sonraki ▶ / Son ⏭ (Görünüm menüsünde de). `Goruntuleyici.ilk_sayfa/onceki_sayfa/sonraki_sayfa/son_sayfa` (klavye de bunları kullanır), `AnaPencere._gezinme_durumu` uçlarda butonları soluklaştırır (çift sayfada satır = ikili). Test: `tests/test_sayfa_gezinme.py` (7). Gerçek ekranda gözle denenmedi (yalnızca offscreen görüntü).
-**⏸ Push bekliyor (2026-11-18):** GitHub hesabı (ataeyvaz) 2026-11-16'dan beri askıda (destek bileti #5014632). Hesap açılınca: `git push` (EaglePDF `main`, `ef1d9b3` ve sonrası) → `eagle-office`'te alt modülü güncelle + commit (kullanıcı onayıyla). O zamana dek yalnızca yerel commit.
+**✅ Gönderildi (2026-12-07, hesap yeniden açıldı; eski not:)** GitHub hesabı (ataeyvaz) 2026-11-16'dan beri askıda (destek bileti #5014632). Hesap açılınca: `git push` (EaglePDF `main`, `ef1d9b3` ve sonrası) → `eagle-office`'te alt modülü güncelle + commit (kullanıcı onayıyla). O zamana dek yalnızca yerel commit.
 
 **YENİ İSTEKLER (kullanıcı, 2026-10-17) — üç özellik:**
 1. ✅ **Resimden OCR** (PNG/JPEG/TIFF/BMP/WEBP/GIF): `core/resim_ocr.py` + `ui/resim_ocr_penceresi.py`; OCR → Resimden Metin Çıkar…; ana pencereye resim sürükleyince de açılır. Çıktı seçmeli: metin (düzenlenebilir) → panoya / .txt (BOM'lu UTF-8) / aranabilir PDF (kaydedince sekmede açmayı önerir). Karar: 'ikisi birden, seçmeli'.
