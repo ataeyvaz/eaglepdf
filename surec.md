@@ -196,3 +196,9 @@ Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`Eagle
 - Ortak modül `eagle_kopru.py` (tek kaynak `eagle-office/kopru/eagle_kopru.py`; **kopyada değişiklik yapma**, `python eagle-office\kopru\esitle.py` ile eşitle, `--denetle` farkı yakalar).
 - `ui/kopru_baglanti.py`: **Sayfa → Sayfayı Resim Olarak Gönder → Tabcel'e / Sözcük'e** (gösterilen sayfa 150 dpi PNG) + Ctrl+Shift+P komut çubuğu. "PDF'i EaglePDF'te aç" (Sözcük/Tabcel'den) komut satırı + var olan tek pencere düzeniyle gelir; EaglePDF'te köprü sunucusu yok.
 - Testler: `tests/test_kopru.py` (3). Yardım: *Eagle Office Uygulamalarıyla Birlikte Çalışma*, kısayol tablosu.
+
+## [2026-12-24] — 0.4: Baskı önizleme + metin penceresinde büyük/küçük harf
+- Ortak tek kaynaklar `eagle-office/kopru/`: `harf_kurallari.py` (Sözcük, Tabcel, EaglePDF) ve `baski_onizleme.py` (Tabcel, EaglePDF); **kopyada değişiklik yapma**, `python eagle-office\kopru\esitle.py` ile eşitle (`--denetle` farkı yakalar).
+- **Baskı Önizleme…** (Dosya, `Ctrl+F2`, `pencere.onizleme_ac`): ortak Türkçe `ui/baski_onizleme.py`; çizim `yazdir.sayfalari_yazdir` (yazdırmayla aynı, sayfa kâğıda sığdırılır). Önizleme yazıcısı `ScreenResolution` + `ONIZLEME_DPI = 150` (300 dpi'da 100 sayfa GB'larca bellek ister); Yazdır… düğmesi normal yazdırma penceresini açar.
+- `MetinPenceresi` (not, metin kutusu, Metni Düzenle): **Aa Büyük/Küçük Harf** menüsü (seçim, yoksa tüm metin; 5 kip + döngü + Cümle Başlarını Düzelt), `Ctrl+Shift+U` / `Ctrl+Shift+A` (pencere içi). Kurallar `core/harf_kurallari.py`.
+- Testler: `tests/test_harf_ve_onizleme.py` (3). Yardım: Yazdırma, Metni Düzenle, kısayollar.

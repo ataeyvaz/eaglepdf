@@ -1,13 +1,14 @@
 """Ek açıklama pencereleri: metin kutusu/not, bağlantı ve imza oluşturma."""
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPointF, QRect, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QImage, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QImage, QKeySequence, QPainter, QPen, QTextCursor
 from PySide6.QtWidgets import (
-    QButtonGroup, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit,
-    QPushButton, QRadioButton, QSpinBox, QTabWidget, QVBoxLayout, QWidget, QComboBox,
+    QButtonGroup, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMenu,
+    QPlainTextEdit, QPushButton, QRadioButton, QSpinBox, QTabWidget, QToolButton, QVBoxLayout, QWidget, QComboBox,
 )
 
 from .. import APP_NAME
+from ..core import harf_kurallari as hk
 from . import theme
 
 IMZA_YAZI_TIPLERI = ("Segoe Script", "Lucida Handwriting", "Brush Script MT", "Ink Free", "Segoe Print", "Mistral")
@@ -50,6 +51,7 @@ class MetinPenceresi(QDialog):
         self.kutu = QPlainTextEdit(metin)
         self.kutu.setPlaceholderText("Metni yazın…")
         duzen.addWidget(self.kutu, 1)
+        duzen.addLayout(self._harf_satiri())
         self.boyut = QSpinBox()
         self.kalin = QCheckBox("Kalın")
         self.italik = QCheckBox("İtalik")
@@ -70,6 +72,72 @@ class MetinPenceresi(QDialog):
 
     def metin(self) -> str:
         return self.kutu.toPlainText().strip()
+
+    # --- büyük/küçük harf (ortak kurallar: core/harf_kurallari.py) ---
+    def _harf_satiri(self) -> QHBoxLayout:
+        satir = QHBoxLayout()
+        self.harf_dugmesi = QToolButton()
+        self.harf_dugmesi.setText("Aa  Büyük/Küçük Harf")
+        self.harf_dugmesi.setToolTip("Seçili metnin (seçim yoksa tüm metnin) harf düzenini değiştir")
+        self.harf_dugmesi.setPopupMode(QToolButton.InstantPopup)
+        self.harf_dugmesi.setToolButtonStyle(Qt.ToolButtonTextOnly)
+        menu = QMenu(self.harf_dugmesi)
+        for kip, ad in hk.MODES:
+            eylem = menu.addAction(ad, lambda k=kip: self.harf_degistir(k))
+            if kip == hk.TERS:
+                eylem.setShortcut(QKeySequence("Ctrl+Shift+U"))
+                self.addAction(eylem)
+        menu.addSeparator()
+        dongu = menu.addAction("Harf Düzeni Döngüsü (küçük → BÜYÜK → Her Sözcük)", lambda: self.harf_degistir("dongu"))
+        dongu.setShortcut(QKeySequence("Ctrl+Shift+A"))
+        self.addAction(dongu)
+        menu.addAction("Cümle Başlarını Düzelt", self.cumle_baslarini_duzelt)
+        self.harf_dugmesi.setMenu(menu)
+        self.harf_bilgi = QLabel()
+        self.harf_bilgi.setStyleSheet(f"color: {theme.TEXT_MUTED};")
+        satir.addWidget(self.harf_dugmesi)
+        satir.addWidget(self.harf_bilgi, 1)
+        return satir
+
+    def _secim(self):
+        c = self.kutu.textCursor()
+        if c.hasSelection():
+            return c.selectionStart(), c.selectionEnd()
+        return 0, len(self.kutu.toPlainText())
+
+    def _yerine_koy(self, bas: int, son: int, yeni: str) -> None:
+        """[bas, son) aralığını tek geri al adımında değiştirir ve seçili bırakır."""
+        c = self.kutu.textCursor()
+        c.beginEditBlock()
+        c.setPosition(bas)
+        c.setPosition(son, QTextCursor.KeepAnchor)
+        c.insertText(yeni)
+        c.endEditBlock()
+        c.setPosition(bas)
+        c.setPosition(bas + len(yeni), QTextCursor.KeepAnchor)
+        self.kutu.setTextCursor(c)
+
+    def harf_degistir(self, kip: str) -> None:
+        metin = self.kutu.toPlainText()
+        bas, son = self._secim()
+        if kip == "dongu":
+            kip = hk.cycle_mode(metin[bas:son])
+        yeni = hk.transform(metin, kip)                 # bağlam (cümle/sözcük başı) tüm metinden
+        if yeni[bas:son] == metin[bas:son]:
+            self.harf_bilgi.setText("Değişecek harf yok.")
+            return
+        self._yerine_koy(bas, son, yeni[bas:son])
+        self.harf_bilgi.setText("Geri almak için Ctrl+Z.")
+
+    def cumle_baslarini_duzelt(self) -> None:
+        """Noktadan/ünlemden/soru işaretinden sonra küçük kalan cümle başlarını büyütür (emin olunanlar)."""
+        metin = self.kutu.toPlainText()
+        yeni, n = hk.fix_sentence_starts(metin)
+        if not n:
+            self.harf_bilgi.setText("Cümle başında küçük kalmış harf yok.")
+            return
+        self._yerine_koy(0, len(metin), yeni)
+        self.harf_bilgi.setText(f"{n} cümle başı büyük harfe çevrildi (geri almak için Ctrl+Z).")
 
 
 class BaglantiPenceresi(QDialog):

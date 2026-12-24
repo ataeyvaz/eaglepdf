@@ -12,6 +12,7 @@ _YOLLAR = {
     "kaydet": '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
     "yazdir": '<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/>'
               '<path d="M7 14h10v6H7z"/>',
+    "onizle": '<path d="M6 3h8l4 4v6M6 3v18h7"/><circle cx="16" cy="17" r="3"/><path d="M18.2 19.2L21 22"/>',
     "yakinlastir": '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5M11 8v6M8 11h6"/>',
     "uzaklastir": '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5M8 11h6"/>',
     "genislik": '<path d="M3 12h18M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3M3 5v14M21 5v14"/>',

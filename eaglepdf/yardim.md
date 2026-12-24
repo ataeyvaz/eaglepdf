@@ -48,6 +48,8 @@ Araç çubuğundaki iki araçtan biri her zaman açıktır:
 - Arayüz dili Türkçedir; başka dil seçeneği şimdilik yok.
 
 <!-- konu: yazdirma | Yazdırma -->
+**Dosya → Baskı Önizleme…** (Ctrl+F2) sayfaların kâğıda nasıl basılacağını gösterir: oklar, sayfa kutusu, Page Up / Page Down, Home / End ile gezinilir; *Tek sayfa*, *İki sayfa yan yana* ya da *Tüm sayfalar* görünümü ve yakınlaştırma (*Tam sayfa*, *Sayfa genişliği*, %25–200; Ctrl++ / Ctrl+-) seçilir. **Yazdır…** düğmesi önizlemeyi kapatıp yazıcı penceresini açar. Önizleme hız ve bellek için daha düşük çözünürlükte (150 dpi) çizilir; yazdırma yazıcının çözünürlüğünde yapılır.
+
 **Dosya → Yazdır** (Ctrl+P) yazıcı penceresini açar. Tüm belgeyi, geçerli sayfayı, bir sayfa aralığını ya da küçük resim panelinde seçtiğiniz sayfaları yazdırabilirsiniz. Her sayfa kâğıda orantısı bozulmadan sığdırılır. Yazıcı yerine "Microsoft Print to PDF" seçerek de PDF üretebilirsiniz.
 
 <!-- konu: arama | Arama -->
@@ -92,7 +94,7 @@ Değişiklikler **Kaydet/Farklı Kaydet** yapılana dek dosyaya yazılmaz; başl
 <!-- konu: duzenleme | Metin, Resim, Mühür ve Kalıcı Silme -->
 **Düzenle** menüsü ve üçüncü araç çubuğu belge içeriğini değiştirir.
 
-- **Metni Düzenle:** aracı seçip düzenlemek istediğiniz paragrafa tıklayın; metni, yazı boyutunu ve kalın/italik seçeneğini değiştirebilirsiniz. Eski metin silinir, yenisi aynı yere yazılır. Yazı tipi olarak önce **belgedeki yazı tipi** (belgede gömülüyse ve yeni metnin harflerini içeriyorsa), sonra aynı ailenin **Windows'taki dosyası** (Arial, Times New Roman, Calibri, Verdana…) kullanılır; ikisi de olmazsa **Noto Sans**'a düşülür. İşlemden sonra durum çubuğunda hangi yazı tipinin kullanıldığı yazar. Kalın/italik seçeneğini değiştirirseniz aynı ailenin Windows'taki kalın/italik dosyası aranır. Yeni metin sığmazsa yazı küçülür. Döndürülmüş sayfalarda ve taranmış (resim) sayfalarda çalışmaz.
+- **Metni Düzenle:** aracı seçip düzenlemek istediğiniz paragrafa tıklayın; metni, yazı boyutunu ve kalın/italik seçeneğini değiştirebilirsiniz. Pencerenin altındaki **Aa Büyük/Küçük Harf** menüsü seçili metni (seçim yoksa tümünü) *Cümle düzeni*, *küçük harf*, *BÜYÜK HARF*, *Her Sözcüğün İlk Harfi Büyük* ya da *bÜYÜK/kÜÇÜK harf değiştir* (Ctrl+Shift+U) düzenine çevirir; Ctrl+Shift+A küçük → BÜYÜK → Her Sözcük arasında döner. **Cümle Başlarını Düzelt** noktadan, ünlem ya da soru işaretinden sonra küçük kalan harfleri büyütür (vb., Dr. gibi kısaltmalar, 3. sınıf gibi sıra sayıları ve üç nokta sonrası atlanır). Türkçe kurallıdır (i ↔ İ, ı ↔ I); Ctrl+Z geri alır. Aynı menü not ve metin kutusu pencerelerinde de vardır. Eski metin silinir, yenisi aynı yere yazılır. Yazı tipi olarak önce **belgedeki yazı tipi** (belgede gömülüyse ve yeni metnin harflerini içeriyorsa), sonra aynı ailenin **Windows'taki dosyası** (Arial, Times New Roman, Calibri, Verdana…) kullanılır; ikisi de olmazsa **Noto Sans**'a düşülür. İşlemden sonra durum çubuğunda hangi yazı tipinin kullanıldığı yazar. Kalın/italik seçeneğini değiştirirseniz aynı ailenin Windows'taki kalın/italik dosyası aranır. Yeni metin sığmazsa yazı küçülür. Döndürülmüş sayfalarda ve taranmış (resim) sayfalarda çalışmaz.
 - **Resim Ekle…:** bir resim dosyası seçin, sonra sayfada yerini sürükleyin (ya da tıklayın). Resim ek açıklama gibi davranır: **Seç / Düzenle** aracıyla taşıyabilir, sağ alt köşesindeki tutamaçtan boyutlandırabilir, Del ile silebilirsiniz.
 - **Mühür:** hazır yazı mührü (ONAYLANDI, REDDEDİLDİ, TASLAK, GİZLİ, ACİL, KOPYA, FİNAL, İNCELENDİ, İMZALANDI) ya da **Özel Mühür Oluştur…** ile kendi mührünüz (metin, ikinci satır, renk, çerçeve). Özel mühürler bu bilgisayarda saklanır. Resim gibi taşınır ve boyutlandırılır.
 - **Kalıcı Sil (Redaction):** silinecek alanı sürükleyerek seçin, onaylayın. Alandaki metin, resim pikselleri ve çizgiler **gerçekten** silinir (yalnızca üstü boyanmaz); kaydedilen dosyada geri getirilemez. Gizli kalması gereken bilgiler için bunu kullanın, siyah kutu çizmeyi değil. **Metni Ara ve Kalıcı Sil…** bir metnin belgedeki her geçişini siler.
@@ -186,6 +188,7 @@ Taranmış sayfalarda filigran yazısını okumak için OCR dil verisi (Türkçe
 | Ctrl+Tab, Ctrl+PgDown | Sonraki sekme |
 | Ctrl+Shift+Tab, Ctrl+PgUp | Önceki sekme |
 | Alt+F4 | Çıkış |
+| Ctrl+F2 | Baskı Önizleme |
 | Ctrl+P | Yazdır |
 | Ctrl+, | Ayarlar |
 | Ctrl+Z, Ctrl+Y | Geri al, yinele |
@@ -199,6 +202,8 @@ Taranmış sayfalarda filigran yazısını okumak için OCR dil verisi (Türkçe
 | F11 | Tam ekran |
 | Page Up / Page Down, Home, End | Önceki / sonraki sayfa, ilk / son sayfa (araç çubuğunda ◀ ▶ butonları da var) |
 | Ctrl+[ , Ctrl+] | Sola, sağa döndür |
+| Ctrl+Shift+U | Metin penceresinde: bÜYÜK/kÜÇÜK harf değiştir |
+| Ctrl+Shift+A | Metin penceresinde: harf düzeni döngüsü (küçük → BÜYÜK → Her Sözcük) |
 | F1 | Bu yardım |
 
 <!-- konu: gizlilik | Gizlilik -->

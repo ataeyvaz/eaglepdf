@@ -38,6 +38,7 @@ from .sayfa_dialoglari import BirlestirPenceresi, BolPenceresi
 from .yazdir import sayfalari_yazdir
 from .yardim import YardimPenceresi
 
+ONIZLEME_DPI = 150  # baskı önizleme çözünürlüğü (yazdırmanın değil)
 PDF_FILTRESI = "PDF belgeleri (*.pdf)"
 SON_KULLANILAN_SAYISI = 8
 
@@ -219,6 +220,7 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         self.e_ac = self._eylem("Aç…", self.ac_sor, "Ctrl+O", simge="ac")
         self.e_kaydet = self._eylem("Kaydet", self.kaydet, "Ctrl+S", "Açık dosyanın üzerine yazar (onay ister)")
         self.e_farkli = self._eylem("Farklı Kaydet…", self.farkli_kaydet, "Ctrl+Shift+S", simge="kaydet")
+        self.e_onizleme = self._eylem("Baskı Önizleme…", self.onizleme_ac, "Ctrl+F2", simge="onizle")
         self.e_yazdir = self._eylem("Yazdır…", self.yazdir, "Ctrl+P", simge="yazdir")
         self.e_toplu_yazdir = self._eylem("Toplu Yazdır…", self.toplu_yazdir_ac, simge="yazdir")
         self.e_ozellik = self._eylem("Belge Özellikleri…", self.ozellikleri_goster)
@@ -233,6 +235,7 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         for e in (self.e_kaydet, self.e_farkli):
             dosya.addAction(e)
         dosya.addSeparator()
+        dosya.addAction(self.e_onizleme)
         dosya.addAction(self.e_yazdir)
         dosya.addAction(self.e_toplu_yazdir)
         dosya.addAction(self.e_ozellik)
@@ -369,7 +372,7 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         for e in (self.e_gece, self.e_ara):
             self.arac.addAction(e)
 
-        self._belge_eylemleri = [self.e_yazdir, self.e_kopyala, self.e_kaydet, self.e_farkli, self.e_ozellik, self.e_kapat, self.e_tumunu_kapat, self.e_ara, self.e_sonraki,
+        self._belge_eylemleri = [self.e_onizleme, self.e_yazdir, self.e_kopyala, self.e_kaydet, self.e_farkli, self.e_ozellik, self.e_kapat, self.e_tumunu_kapat, self.e_ara, self.e_sonraki,
                                  self.e_onceki, self.e_yakin, self.e_uzak, self.e_yuzde100, self.e_genislik,
                                  self.e_sayfaya, self.e_sil, self.e_cikar, self.e_sol, self.e_sag, self.e_bos,
                                  self.e_ekle, self.e_bol]
@@ -1150,6 +1153,18 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         if not pencere.exec():
             return
         self.yazici_ile_yazdir(yazici, secili)
+
+    def onizleme_ac(self):
+        """Türkçe baskı önizleme (ortak `baski_onizleme.py`): yazdırmayla aynı yol (sayfa kâğıda sığdırılır).
+        Önizleme ONIZLEME_DPI'da çizilir (yazdırma yazıcının çözünürlüğünde, en çok 300 dpi): uzun belgede bellek."""
+        if not self.belge:
+            return
+        from .baski_onizleme import OnizlemePenceresi
+        yazici = QPrinter(QPrinter.ScreenResolution)
+        yazici.setResolution(ONIZLEME_DPI)
+        sayfalar = list(range(self.belge.sayfa_sayisi))
+        OnizlemePenceresi(self, lambda pr: sayfalari_yazdir(self.belge, pr, sayfalar), yazdir=self.yazdir,
+                          yazici=yazici).exec()
 
     def yazici_ile_yazdir(self, yazici, secili=None):
         """Yazıcı ayarındaki sayfa aralığına göre yazdırır (pencere ve testler ortak kullanır)."""
