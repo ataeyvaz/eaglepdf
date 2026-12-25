@@ -207,3 +207,7 @@ Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`Eagle
 - Ortak tek kaynak `eagle-office/kopru/sayfa_duzeni_cubugu.py` (SayfaDuzeniCubugu; düzen nesnesi: secenekler, durum(), uygula(ad, anahtar), isteğe bağlı pencere_ac(), tasma()); **kopyada değişiklik yapma**, `esitle.py` ile eşitle.
 - `ui/onizleme_duzeni.py` (PdfDuzeni): yalnız yön + kâğıt (PDF sayfası sabit, kâğıda sığdırılır). Seçim `belge.baski_duzeni`de (sekme başına); Yazdır… aynı seçimle açılır. Varsayılan yön ilk sayfanın biçiminden.
 - Test: `tests/test_harf_ve_onizleme.py` (+1). Sürüm hâlâ 0.4.
+
+## [2026-12-25] — Son kullanılan belgeler (ortak modül)
+- Ortak tek kaynak `eagle-office/kopru/son_belgeler.py` (SonBelgeler + AyarDeposu/JsonDeposu, `menu_kur`, SonBelgelerPenceresi); **kopyada değişiklik yapma**, `esitle.py` ile eşitle. Liste 25 (menüde 10), ★ sabitlenenler ayrı anahtarda (`sabit_dosyalar`), listeden düşmez. Menü yalnız açılırken dolar (şerit/katalog taraması geçici öğeleri görmesin).
+- `pencere.son_belgeler` (QSettings; eski `son_dosyalar` anahtarı korunur), `_son_liste`/`_son_ekle` ince sarmalayıcı; SON_KULLANILAN_SAYISI kaldırıldı. Ayarlar'daki temizleme sabitlenenleri de siler. Test: `test_sekmeler.py` (+1).

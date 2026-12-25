@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 from .. import APP_NAME, PAKET_ADI
 from ..core import belge as belge_modulu
 from ..core.belge import Belge, BelgeHatasi, ParolaGerekli
-from . import simgeler, theme
+from . import simgeler, son_belgeler, theme
 from .aciklama_arayuzu import AciklamaArayuzu
 from .donusum_arayuzu import DonusumArayuzu
 from .koruma_arayuzu import KorumaArayuzu
@@ -40,7 +40,6 @@ from .yardim import YardimPenceresi
 
 ONIZLEME_DPI = 150  # baskı önizleme çözünürlüğü (yazdırmanın değil)
 PDF_FILTRESI = "PDF belgeleri (*.pdf)"
-SON_KULLANILAN_SAYISI = 8
 
 
 class SayfaKutusu(QLineEdit):
@@ -231,6 +230,7 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         dosya = mb.addMenu("&Dosya")
         dosya.addAction(self.e_ac)
         self.son_menu = dosya.addMenu("Son Kullanılanlar")
+        son_belgeler.menu_kur(self.son_menu, self.son_belgeler, self.ac, self)
         dosya.addSeparator()
         for e in (self.e_kaydet, self.e_farkli):
             dosya.addAction(e)
@@ -244,7 +244,6 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         dosya.addAction(self.e_kapat)
         dosya.addAction(self.e_tumunu_kapat)
         dosya.addAction(self.e_cik)
-        self._son_menusu_doldur()
 
         # Düzen
         self.e_ara = self._eylem("Ara…", self.ara_ac, "Ctrl+F", simge="ara")
@@ -610,7 +609,6 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         """Ayarlar penceresinden sonra değişiklikleri canlı uygular."""
         self._yazar = str(self.ayarlar.value("yazar", "") or os.environ.get("USERNAME", ""))
         self.gorunumu_yukle()
-        self._son_menusu_doldur()
         self._tek_ornek_ayarla()
         self.statusBar().showMessage("Ayarlar kaydedildi.", 3000)
 
@@ -894,21 +892,16 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         olay.accept()
 
     # --- son kullanılanlar ---
+    # ortak son_belgeler.py: ayar dosyasında `son_dosyalar` (eski anahtar, geçmiş korunur) + `sabit_dosyalar`
+    @property
+    def son_belgeler(self):
+        return son_belgeler.SonBelgeler(son_belgeler.AyarDeposu(self.ayarlar))
+
     def _son_liste(self) -> list[str]:
-        v = self.ayarlar.value("son_dosyalar", [])
-        return [v] if isinstance(v, str) else list(v or [])
+        return self.son_belgeler.liste()
 
     def _son_ekle(self, yol: str):
-        liste = [yol] + [y for y in self._son_liste() if y != yol]
-        self.ayarlar.setValue("son_dosyalar", liste[:SON_KULLANILAN_SAYISI])
-        self._son_menusu_doldur()
-
-    def _son_menusu_doldur(self):
-        self.son_menu.clear()
-        liste = [y for y in self._son_liste() if Path(y).exists()]
-        for y in liste:
-            self.son_menu.addAction(Path(y).name, lambda y=y: self.ac(y)).setStatusTip(y)
-        self.son_menu.setEnabled(bool(liste))
+        self.son_belgeler.ekle(yol)
 
     # --- sürükle-bırak ---
     def dragEnterEvent(self, olay):

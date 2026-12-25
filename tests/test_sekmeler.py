@@ -171,3 +171,16 @@ def test_son_kullanilan_ve_surukle_birak_ayni_yolu_kullanir(pencere, tmp_path):
     assert pencere._son_liste()[:2] == [yollar[1], yollar[0]]
     pencere.ac(yollar[0])   # son kullanılanlar menüsü de ac() çağırır: yeni sekme açmaz
     assert len(pencere._oturumlar) == 2
+
+
+def test_son_kullanilanlar_menusu_ve_sabitleme(pencere, tmp_path):
+    yollar = ac_n(pencere, tmp_path, 2)
+    pencere.son_belgeler.sabitle(yollar[0])
+    pencere.son_menu.aboutToShow.emit()
+    metinler = [x.text() for x in pencere.son_menu.actions() if not x.isSeparator()]
+    assert metinler[0].startswith("&1  ★ " + os.path.basename(yollar[0]) + "\t")
+    assert metinler[1].startswith("&2  " + os.path.basename(yollar[1]) + "\t")
+    assert "Tümünü Göster ve Düzenle…" in metinler
+    for _ in range(30):                                    # sabitlenen listeden düşmez
+        pencere._son_ekle(str(tmp_path / "yok.pdf"))
+    assert pencere._son_liste()[0] == yollar[0]

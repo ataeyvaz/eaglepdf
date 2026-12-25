@@ -214,3 +214,4 @@ class AyarlarPenceresi(QDialog):
             a.setValue("ocr_dil", self.ocr_dil.currentData())
         if self.son_listesini_temizle:
             a.setValue("son_dosyalar", [])
+            a.setValue("sabit_dosyalar", [])
