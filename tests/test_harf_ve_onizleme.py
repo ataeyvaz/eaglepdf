@@ -68,3 +68,37 @@ def test_baski_onizleme(app, tmp_path):
     d.close()
     p.belge.degisti = False
     p.close()
+
+
+def test_onizlemeden_yon_ve_kagit(app, tmp_path):
+    from PySide6.QtGui import QPageLayout, QPageSize
+    from PySide6.QtPrintSupport import QPrinter
+    from eaglepdf.ui.baski_onizleme import OnizlemePenceresi
+    from eaglepdf.ui.onizleme_duzeni import PdfDuzeni, uygula
+    from eaglepdf.ui.yazdir import sayfalari_yazdir
+    p = AnaPencere(str(tmp_path / "ayar.ini"))
+    p.show()
+    p.ac(pdf_yap(tmp_path / "a.pdf", 2))
+    app.processEvents()
+    yazici = QPrinter(QPrinter.ScreenResolution)
+    d = OnizlemePenceresi(p, lambda pr: sayfalari_yazdir(p.belge, pr, [0, 1]), yazdir=lambda: None,
+                          yazici=yazici, duzen=PdfDuzeni(p, yazici))
+    d.show()
+    app.processEvents()
+    c = d.duzen_cubugu
+    assert set(c.kutular) == {"yon", "kagit"}
+    assert c.kutular["yon"].currentData() == "dikey" and c.kutular["kagit"].currentData() == "A4"
+    c.sec("yon", "yatay")
+    c.sec("kagit", "A3")
+    app.processEvents()
+    assert yazici.pageLayout().orientation() == QPageLayout.Landscape
+    assert yazici.pageLayout().pageSize().id() == QPageSize.A3
+    assert d.sayfa_sayisi() == 2 and d.hata is None and "yatay" in d.bilgi.text()
+    assert p.belge.baski_duzeni == {"yon": "yatay", "kagit": "A3"}
+    # sonraki yazdırma da aynı seçimle açılır
+    yeni = QPrinter(QPrinter.HighResolution)
+    uygula(yeni, p.belge.baski_duzeni)
+    assert yeni.pageLayout().orientation() == QPageLayout.Landscape
+    d.close()
+    p.belge.degisti = False
+    p.close()

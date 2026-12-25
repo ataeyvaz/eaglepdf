@@ -202,3 +202,8 @@ Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`Eagle
 - **Baskı Önizleme…** (Dosya, `Ctrl+F2`, `pencere.onizleme_ac`): ortak Türkçe `ui/baski_onizleme.py`; çizim `yazdir.sayfalari_yazdir` (yazdırmayla aynı, sayfa kâğıda sığdırılır). Önizleme yazıcısı `ScreenResolution` + `ONIZLEME_DPI = 150` (300 dpi'da 100 sayfa GB'larca bellek ister); Yazdır… düğmesi normal yazdırma penceresini açar.
 - `MetinPenceresi` (not, metin kutusu, Metni Düzenle): **Aa Büyük/Küçük Harf** menüsü (seçim, yoksa tüm metin; 5 kip + döngü + Cümle Başlarını Düzelt), `Ctrl+Shift+U` / `Ctrl+Shift+A` (pencere içi). Kurallar `core/harf_kurallari.py`.
 - Testler: `tests/test_harf_ve_onizleme.py` (3). Yardım: Yazdırma, Metni Düzenle, kısayollar.
+
+## [2026-12-25] — Önizlemeden yön ve kâğıt
+- Ortak tek kaynak `eagle-office/kopru/sayfa_duzeni_cubugu.py` (SayfaDuzeniCubugu; düzen nesnesi: secenekler, durum(), uygula(ad, anahtar), isteğe bağlı pencere_ac(), tasma()); **kopyada değişiklik yapma**, `esitle.py` ile eşitle.
+- `ui/onizleme_duzeni.py` (PdfDuzeni): yalnız yön + kâğıt (PDF sayfası sabit, kâğıda sığdırılır). Seçim `belge.baski_duzeni`de (sekme başına); Yazdır… aynı seçimle açılır. Varsayılan yön ilk sayfanın biçiminden.
+- Test: `tests/test_harf_ve_onizleme.py` (+1). Sürüm hâlâ 0.4.

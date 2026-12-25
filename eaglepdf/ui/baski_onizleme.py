@@ -7,7 +7,10 @@ Qt'nin QPrintPreviewWidget'ı üzerine kurulu; Qt'nin hazır QPrintPreviewDialog
 kullanılmaz. Uygulama yalnız "bu yazıcıya çiz" işlevini verir (yazdırmada kullandığı yolun aynısı), böylece önizlenen
 çıktı yazdırılanla aynıdır.
 
-    OnizlemePenceresi(ust, ciz=lambda yazici: ..., yazdir=self.yazdir, pdf=self.pdf_aktar).exec()
+    OnizlemePenceresi(ust, ciz=lambda yazici: ..., yazdir=self.yazdir, pdf=self.pdf_aktar, duzen=duzen).exec()
+
+`duzen` verilirse üstte "Sayfa Yapısı" çubuğu çıkar (yön, kâğıt, kenar boşlukları, ölçekleme; ortak
+`sayfa_duzeni_cubugu.py`); değişiklikte önizleme yeniden çizilir, taşma uyarısı bilgi satırında görünür.
 """
 
 from PySide6.QtCore import QSizeF, Qt, QTimer
@@ -17,20 +20,24 @@ from PySide6.QtWidgets import (
     QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget,
 )
 
+from .sayfa_duzeni_cubugu import SayfaDuzeniCubugu
+
 YAKINLASTIRMALAR = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 TAM_SAYFA, SAYFA_GENISLIGI = "sayfa", "genislik"
 
 
 class OnizlemePenceresi(QDialog):
     """`ciz(yazici)`: önizleme yazıcısına sayfaları çizer. `yazdir()` / `pdf()`: önizleme kapanınca çağrılır
-    (None ise düğme gösterilmez). `yazici`: ayarlanmış QPrinter (kâğıt, yön…); verilmezse yüksek çözünürlüklü."""
+    (None ise düğme gösterilmez). `yazici`: ayarlanmış QPrinter (kâğıt, yön…); verilmezse yüksek çözünürlüklü.
+    `duzen`: sayfa yapısı nesnesi (bkz. `sayfa_duzeni_cubugu`); None ise çubuk gösterilmez."""
 
-    def __init__(self, ust, ciz, yazdir=None, pdf=None, yazici=None, baslik="Baskı Önizleme"):
+    def __init__(self, ust, ciz, yazdir=None, pdf=None, yazici=None, baslik="Baskı Önizleme", duzen=None):
         super().__init__(ust)
         self.setWindowTitle(baslik)
         self.setWindowFlag(Qt.WindowMaximizeButtonHint, True)
         self.resize(1000, 760)
-        self._ciz, self._yazdir, self._pdf = ciz, yazdir, pdf
+        self._ciz, self._yazdir, self._pdf, self._duzen = ciz, yazdir, pdf, duzen
+        self.duzen_cubugu, self.hata = None, None
         self.yazici = yazici or QPrinter(QPrinter.HighResolution)
 
         self.onizleme = QPrintPreviewWidget(self.yazici, self)
@@ -100,6 +107,10 @@ class OnizlemePenceresi(QDialog):
         duzen.setContentsMargins(0, 0, 0, 0)
         duzen.setSpacing(0)
         duzen.addWidget(ust_bant)
+        if self._duzen is not None:
+            self.duzen_cubugu = SayfaDuzeniCubugu(self._duzen, self)
+            self.duzen_cubugu.degisti.connect(self.yeniden_ciz)
+            duzen.addWidget(self.duzen_cubugu)
         duzen.addWidget(self.onizleme, 1)
         duzen.addWidget(self.bilgi)
 
@@ -149,8 +160,18 @@ class OnizlemePenceresi(QDialog):
         yon = "yatay" if yerlesim.orientation() == QPageLayout.Landscape else "dikey"
         def cm(mm):
             return f"{mm / 10:.1f}".replace(".0", "").replace(".", ",")
-        self.bilgi.setText(f"{n} sayfa · Kâğıt {cm(boyut.width())} × {cm(boyut.height())} cm ({yon}) · "
-                           "Görünen, yazdırılacak çıktının aynısıdır.")
+        metin = f"{n} sayfa · Kâğıt {cm(boyut.width())} × {cm(boyut.height())} cm ({yon})"
+        tasma = self.duzen_cubugu.tasma() if self.duzen_cubugu is not None else None
+        if tasma:
+            self.bilgi.setText(f"{metin} · <span style='color:#A4262C'>⚠ {tasma}</span>")
+        else:
+            self.bilgi.setText(f"{metin} · Görünen, yazdırılacak çıktının aynısıdır.")
+
+    def yeniden_ciz(self):
+        """Sayfa yapısı değişti: önizleme yeniden çizilir (yakınlaştırma korunur)."""
+        self.onizleme.updatePreview()
+        self._yakinlik_sec()
+        QTimer.singleShot(0, self._guncelle)
 
     def git(self, adim):
         self.sayfaya_git(self.onizleme.currentPage() + adim)

@@ -48,7 +48,7 @@ Araç çubuğundaki iki araçtan biri her zaman açıktır:
 - Arayüz dili Türkçedir; başka dil seçeneği şimdilik yok.
 
 <!-- konu: yazdirma | Yazdırma -->
-**Dosya → Baskı Önizleme…** (Ctrl+F2) sayfaların kâğıda nasıl basılacağını gösterir: oklar, sayfa kutusu, Page Up / Page Down, Home / End ile gezinilir; *Tek sayfa*, *İki sayfa yan yana* ya da *Tüm sayfalar* görünümü ve yakınlaştırma (*Tam sayfa*, *Sayfa genişliği*, %25–200; Ctrl++ / Ctrl+-) seçilir. **Yazdır…** düğmesi önizlemeyi kapatıp yazıcı penceresini açar. Önizleme hız ve bellek için daha düşük çözünürlükte (150 dpi) çizilir; yazdırma yazıcının çözünürlüğünde yapılır.
+**Dosya → Baskı Önizleme…** (Ctrl+F2) sayfaların kâğıda nasıl basılacağını gösterir: oklar, sayfa kutusu, Page Up / Page Down, Home / End ile gezinilir; *Tek sayfa*, *İki sayfa yan yana* ya da *Tüm sayfalar* görünümü ve yakınlaştırma (*Tam sayfa*, *Sayfa genişliği*, %25–200; Ctrl++ / Ctrl+-) seçilir. **Yazdır…** düğmesi önizlemeyi kapatıp yazıcı penceresini açar. Önizleme hız ve bellek için daha düşük çözünürlükte (150 dpi) çizilir; yazdırma yazıcının çözünürlüğünde yapılır. Üstteki **Sayfa Yapısı** çubuğundan **yön** (dikey/yatay) ve **kâğıt** (A4, A3, A5, Letter, Legal) seçilir; PDF sayfası seçilen kâğıda orantılı sığdırılır. Yön, belgenin ilk sayfasına göre kendiliğinden gelir (enine sayfa → yatay). Seçim o belge için hatırlanır: önizlemeden sonra **Yazdır…** aynı yön ve kâğıtla açılır.
 
 **Dosya → Yazdır** (Ctrl+P) yazıcı penceresini açar. Tüm belgeyi, geçerli sayfayı, bir sayfa aralığını ya da küçük resim panelinde seçtiğiniz sayfaları yazdırabilirsiniz. Her sayfa kâğıda orantısı bozulmadan sığdırılır. Yazıcı yerine "Microsoft Print to PDF" seçerek de PDF üretebilirsiniz.
 

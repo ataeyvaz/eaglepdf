@@ -1142,6 +1142,9 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         if not self.belge:
             return
         yazici = QPrinter(QPrinter.HighResolution)
+        if getattr(self.belge, "baski_duzeni", None):      # önizlemede seçilen yön ve kâğıt
+            from .onizleme_duzeni import uygula
+            uygula(yazici, self.belge.baski_duzeni)
         n = self.belge.sayfa_sayisi
         pencere = QPrintDialog(yazici, self)
         pencere.setWindowTitle("Yazdır")
@@ -1160,11 +1163,13 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         if not self.belge:
             return
         from .baski_onizleme import OnizlemePenceresi
+        from .onizleme_duzeni import PdfDuzeni
         yazici = QPrinter(QPrinter.ScreenResolution)
         yazici.setResolution(ONIZLEME_DPI)
         sayfalar = list(range(self.belge.sayfa_sayisi))
+        duzen = PdfDuzeni(self, yazici)
         OnizlemePenceresi(self, lambda pr: sayfalari_yazdir(self.belge, pr, sayfalar), yazdir=self.yazdir,
-                          yazici=yazici).exec()
+                          yazici=yazici, duzen=duzen).exec()
 
     def yazici_ile_yazdir(self, yazici, secili=None):
         """Yazıcı ayarındaki sayfa aralığına göre yazdırır (pencere ve testler ortak kullanır)."""
