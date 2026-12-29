@@ -1135,9 +1135,9 @@ class AnaPencere(ImzaArayuzu, OcrArayuzu, KorumaArayuzu, DonusumArayuzu, Duzenle
         if not self.belge:
             return
         yazici = QPrinter(QPrinter.HighResolution)
-        if getattr(self.belge, "baski_duzeni", None):      # önizlemede seçilen yön ve kâğıt
-            from .onizleme_duzeni import uygula
-            uygula(yazici, self.belge.baski_duzeni)
+        from .onizleme_duzeni import uygula, varsayilan_yon
+        # önizlemede seçilen yön ve kâğıt; seçilmemişse yön önizlemedeki gibi ilk sayfadan (enine sayfa → yatay)
+        uygula(yazici, getattr(self.belge, "baski_duzeni", None) or {"yon": varsayilan_yon(self.belge)})
         n = self.belge.sayfa_sayisi
         pencere = QPrintDialog(yazici, self)
         pencere.setWindowTitle("Yazdır")

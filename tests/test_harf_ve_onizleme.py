@@ -102,3 +102,37 @@ def test_onizlemeden_yon_ve_kagit(app, tmp_path):
     d.close()
     p.belge.degisti = False
     p.close()
+
+
+def test_onizlemesiz_yazdirmada_yatay_sayfa_yatay_basilir(app, tmp_path, monkeypatch):
+    """2026-12-29: önizleme açılmadan Yazdır'da yatay PDF dikey kâğıda küçültülerek basılıyordu (önizleme yataydı)."""
+    import pymupdf
+    from PySide6.QtGui import QPageLayout
+    from eaglepdf.ui import pencere as pencere_mod
+    yol = tmp_path / "yatay.pdf"
+    d = pymupdf.open()
+    d.new_page(width=842, height=595)
+    d.save(yol)
+    d.close()
+    gorulen = []
+
+    class SahtePencere:
+        PrintPageRange = PrintCurrentPage = PrintSelection = 0
+
+        def __init__(self, yazici, ust):
+            gorulen.append(yazici.pageLayout().orientation())
+
+        def __getattr__(self, ad):
+            return lambda *a, **k: None
+
+        def exec(self):
+            return 0
+
+    monkeypatch.setattr(pencere_mod, "QPrintDialog", SahtePencere)
+    p = AnaPencere(str(tmp_path / "ayar.ini"))
+    p.ac(str(yol))
+    app.processEvents()
+    p.yazdir()
+    assert gorulen == [QPageLayout.Landscape]
+    p.belge.degisti = False
+    p.close()

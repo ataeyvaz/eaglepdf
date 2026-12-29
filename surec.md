@@ -211,3 +211,6 @@ Kullanıcı verisi (ayarlar, imzalar, mühürler): `%APPDATA%\EaglePDF\` (`Eagle
 ## [2026-12-25] — Son kullanılan belgeler (ortak modül)
 - Ortak tek kaynak `eagle-office/kopru/son_belgeler.py` (SonBelgeler + AyarDeposu/JsonDeposu, `menu_kur`, SonBelgelerPenceresi); **kopyada değişiklik yapma**, `esitle.py` ile eşitle. Liste 25 (menüde 10), ★ sabitlenenler ayrı anahtarda (`sabit_dosyalar`), listeden düşmez. Menü yalnız açılırken dolar (şerit/katalog taraması geçici öğeleri görmesin).
 - `pencere.son_belgeler` (QSettings; eski `son_dosyalar` anahtarı korunur), `_son_liste`/`_son_ekle` ince sarmalayıcı; SON_KULLANILAN_SAYISI kaldırıldı. Ayarlar'daki temizleme sabitlenenleri de siler. Test: `test_sekmeler.py` (+1).
+
+## [2026-12-29] — Önizlemesiz Yazdır'da yatay PDF dikey basılıyordu (0.4.2)
+- Önizleme yönü ilk sayfadan seçiyor (enine → yatay), ama doğrudan **Yazdır…**'da `baski_duzeni` yoksa yön uygulanmıyordu: yatay sayfa dikey kâğıda küçültülerek basılıyordu. `pencere.yazdir` artık seçim yoksa `varsayilan_yon(belge)` uygular. Yazıcı ayarı zaten ayrı `setPageSize`/`setPageOrientation` (Sözcük/Tabcel'deki `setPageLayout` reddi burada yok; yedi kurulu yazıcıda doğrulandı). Test: `tests/test_harf_ve_onizleme.py` (+1; düzeltmesiz başarısız). Sürüm 0.4.1 → 0.4.2. Commit yok.
